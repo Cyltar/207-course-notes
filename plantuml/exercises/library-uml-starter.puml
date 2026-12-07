@@ -27,6 +27,75 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
+interface Borrowable {
+  + getLoanPeriodDays() : int
+}
+
+class Book {
+  + getLoanPeriodDays() : int
+}
+
+class DVD {
+  + getLoanPeriodDays() : int
+}
+
+class ReferenceItem {
+}
+
+class Member {
+  - memberNumber : String
+  - lateFee : BigDecimal
+  + getMemberNumber() : String
+  + clearLateFee() : void
+}
+
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Catalogue {
+  + addItem(item : Item) : void
+  + findItem(catalogueNumber : String) : Item
+}
+
+class Library {
+  + logIn(memberNumber : String) : Member
+  + borrow(member : Member, item : Borrowable) : Loan
+  + isOnLoan(item : Borrowable) : boolean
+  + placeHold(member : Member, catalogueNumber : String) : Hold
+}
+
+class Loan {
+  - dueDate : LocalDate
+  - returnedOn : LocalDate
+  + isActive() : boolean
+}
+
+class Hold {
+  - placedOn : LocalDate
+}
+
+Item <|-- Book
+Item <|-- DVD
+Item <|-- ReferenceItem
+Borrowable <|.. Book
+Borrowable <|.. DVD
+
+Library "1" --> "1" Catalogue
+Library "1" --> "0..*" Member : registers
+Library "1" --> "0..*" Loan : tracks
+Library "1" --> "0..*" Hold : stores
+Catalogue "1" --> "0..*" Item : lists
+
+Loan "0..*" --> "1" Member : borrower
+Loan "0..*" --> "1" Borrowable : item
+Hold "0..*" --> "1" Member : requested by
+Hold "0..*" --> "1" Borrowable : requested item
+
+Librarian ..> Catalogue : adds items
+Librarian ..> Member : waives fees
+
 ' TODO: add boxes for Book and DVD. What differs between them — a whole class,
 '       or just the value of a loan-period field?
 
